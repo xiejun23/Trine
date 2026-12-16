@@ -1,0 +1,4 @@
+interface:
+  display_name: "Trine"
+  short_description: "用现有编程客户端调度需求分析、实现、本地验证和独立代码评审"
+  default_prompt: "使用 $trine 按项目工作流完成开发，并说明实际验证结果。"

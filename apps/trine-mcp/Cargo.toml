@@ -1,0 +1,21 @@
+[package]
+name = "trine-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "trine-mcp"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+trine-core = { path = "../../crates/trine-core" }
+trine-providers = { path = "../../crates/trine-providers" }
+uuid.workspace = true

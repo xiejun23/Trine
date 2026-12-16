@@ -1,0 +1,9 @@
+/target
+data/
+.impeccable/
+.playwright-mcp/
+*.db
+*.db-wal
+*.db-shm
+.env
+.DS_Store

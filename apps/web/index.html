@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0f19">
+  <meta name="description" content="Trine 多模型协作控制台，查看在轨任务、调配角色模型、跟踪用量与评审门禁。">
+  <title>Trine · 协同星图</title>
+  <link rel="icon" href="/assets/trine.svg">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="src/styles.css">
+  <link rel="stylesheet" href="src/workflow.css">
+</head>
+<body>
+  <div id="app" class="shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand" aria-label="Trine">
+          <img src="/assets/trine.svg" alt="" width="24" height="24">
+          <span class="wordmark" aria-hidden="true"><span class="g-b">T</span><span class="g-r">r</span><span class="g-y">i</span><span class="g-b">n</span><span class="g-g">e</span></span>
+        </div>
+        <div class="status-cluster">
+          <span id="mode-pill" class="mode-dot demo">演示</span>
+          <span class="status-sep" aria-hidden="true">·</span>
+          <span class="routing"><span id="routing-pill">三轨正常</span></span>
+        </div>
+      </div>
+      <div class="topbar-center" id="planet-mini-rings" aria-label="各角色剩余配额"></div>
+      <div class="topbar-right">
+        <button id="btn-toggle-mode" class="btn-mode-ghost" type="button" disabled title="在演示数据与本机实时数据间切换"><i data-icon="swap"></i><span>切回实时</span></button>
+        <button id="btn-open-connect" class="btn-connect" type="button" title="获取 Codex / Antigravity / Claude Code 接入配置" aria-label="接入客户端"><i data-icon="plug"></i><span>接入客户端</span></button>
+        <button id="btn-focus-orbit" class="icon-button btn-icon-ghost" type="button" title="全屏星图" aria-label="全屏星图" aria-pressed="false"><i data-icon="expand"></i></button>
+      </div>
+    </header>
+    <div id="error" role="alert" hidden></div>
+    <main class="workspace" id="workspace" data-dock="side">
+      <section class="orbit-pane" id="orbit-pane" aria-labelledby="map-title">
+        <div class="orbit-hud-top">
+          <h1 id="map-title">协同星图</h1>
+          <div id="orbit-summary">正在读取任务…</div>
+          <span id="mobile-routing"></span>
+        </div>
+        <canvas id="orbit-gl" class="orbit-layer" aria-hidden="true"></canvas>
+        <canvas id="orbit-fx" class="orbit-layer" tabindex="0" aria-label="三体星图，方向键旋转，正负键缩放，空格暂停"></canvas>
+        <div id="orbit-overlay" class="orbit-overlay"></div>
+        <div class="orbit-tools">
+          <div class="orbit-controls" role="group" aria-label="星图控制">
+            <button type="button" data-orbit="zoom-out" title="缩小" aria-label="缩小"><i data-icon="minus"></i></button>
+            <output id="zoom-level" aria-label="缩放比例">100%</output>
+            <button type="button" data-orbit="zoom-in" title="放大" aria-label="放大"><i data-icon="plus"></i></button>
+            <span class="sep"></span>
+            <button type="button" data-orbit="reset" title="重置位置与视角" aria-label="重置"><i data-icon="reset"></i></button>
+            <span class="sep"></span>
+            <button type="button" data-orbit="pause" id="btn-orbit-pause"><i data-icon="pause"></i>暂停</button>
+          </div>
+          <span class="orbit-tip"><i data-icon="mouse"></i>拖动旋转视角，滚轮缩放</span>
+        </div>
+      </section>
+      <button type="button" class="dock-reopen" data-theme="light" id="dock-reopen" aria-controls="inspector-pane" hidden>
+        <span class="split-icon" aria-hidden="true"></span>展开面板
+      </button>
+      <div id="dock-resizer" role="separator" tabindex="0" aria-controls="inspector-pane" aria-label="调整面板宽度" aria-orientation="vertical"></div>
+      <aside class="inspector-pane" data-theme="light" id="inspector-pane" aria-label="协作控制台">
+        <div class="panel-toolbar">
+          <nav class="tabs" role="tablist" aria-label="控制台">
+            <button class="tab active" id="tab-satellites" data-tab="satellites" role="tab" aria-selected="true" aria-controls="panel-satellites"><i data-icon="layers"></i>任务</button>
+            <button class="tab" id="tab-workflow" data-tab="workflow" role="tab" aria-selected="false" aria-controls="panel-workflow"><i data-icon="flow"></i>工作流</button>
+            <button class="tab" id="tab-providers" data-tab="providers" role="tab" aria-selected="false" aria-controls="panel-providers"><i data-icon="sliders"></i>算力分配</button>
+            <button class="tab" id="tab-ledger" data-tab="ledger" role="tab" aria-selected="false" aria-controls="panel-ledger"><i data-icon="ledger"></i>账本</button>
+          </nav>
+          <div class="dock-controls" role="group" aria-label="面板布局">
+            <button id="dock-toggle" type="button" aria-controls="inspector-pane" aria-label="切换到底部分栏" title="切换到底部分栏"><span class="split-icon" aria-hidden="true"></span></button>
+            <button id="dock-collapse" type="button" aria-controls="inspector-pane" aria-label="收起面板" title="收起面板"><i data-icon="collapse"></i></button>
+          </div>
+        </div>
+        <div class="tab-body">
+          <section class="tab-panel" id="panel-workflow" role="tabpanel" aria-labelledby="tab-workflow" hidden>
+            <p id="flow-loading" class="empty" role="status">正在读取本机工作流…</p>
+            <form id="workflow-form" hidden>
+              <div class="strategy-group">
+                <div class="section-head flow-head">
+                  <h2>协作策略</h2>
+                  <div class="actions">
+                    <button type="button" id="flow-import" title="导入工作流 JSON"><i data-icon="upload"></i>导入</button>
+                    <button type="button" id="flow-export" title="导出工作流 JSON"><i data-icon="download"></i>导出</button>
+                    <input type="file" id="flow-file" accept=".json,application/json" hidden>
+                  </div>
+                </div>
+                <div class="presets" role="group" aria-label="选择协作策略">
+                  <button type="button" data-preset="efficient"><span class="object-icon leaf" aria-hidden="true"></span>省量优先</button>
+                  <button type="button" data-preset="balanced"><span class="object-icon balance" aria-hidden="true"></span>均衡</button>
+                  <button type="button" data-preset="thorough"><span class="object-icon shield" aria-hidden="true"></span>质量优先</button>
+                </div>
+                <div class="automatic"><label for="flow-enabled">自动协作</label>
+                  <span id="policy-summary"></span>
+                  <input id="flow-enabled" type="checkbox" role="switch" name="enabled">
+                </div>
+              </div>
+              <div class="roles-group">
+                <div class="section-head">
+                  <h2>角色搭配</h2>
+                  <button type="button" class="link-action" id="flow-add">管理算力池<i data-icon="forward"></i></button>
+                </div>
+                <p id="catalog-sources" class="meta"></p>
+                <div id="flow-roles"></div>
+              </div>
+              <details id="flow-rules">
+                <summary><i data-icon="sliders"></i>执行规则<span id="rule-summary" class="meta"></span><i data-icon="down"></i></summary>
+                <div class="rule-grid">
+                  <label>小改动由 Hub 直接处理<input type="checkbox" role="switch" name="small_direct"></label>
+                  <label>复用入口已确认的需求<input type="checkbox" role="switch" name="reuse_contract"></label>
+                  <label>根据历史表现优选组合<input type="checkbox" role="switch" name="auto_select"></label>
+                  <div class="rule-row">
+                    <span>方案预审</span>
+                    <input type="hidden" name="plan_review" value="high_risk">
+                    <div class="rule-seg" data-rule="plan_review" role="group" aria-label="方案预审">
+                      <button type="button" data-val="off" aria-pressed="false">关闭</button>
+                      <button type="button" data-val="high_risk" aria-pressed="true">高风险</button>
+                      <button type="button" data-val="always" aria-pressed="false">每次</button>
+                    </div>
+                  </div>
+                  <div class="rule-row">
+                    <span>代码评审</span>
+                    <input type="hidden" name="final_review" value="always">
+                    <div class="rule-seg" data-rule="final_review" role="group" aria-label="代码评审">
+                      <button type="button" data-val="on_risk" aria-pressed="false">风险时</button>
+                      <button type="button" data-val="always" aria-pressed="true">每次</button>
+                    </div>
+                  </div>
+                  <div class="rule-row">
+                    <span>最多返工</span>
+                    <input type="hidden" name="max_repairs" value="1">
+                    <div class="rule-seg" data-rule="max_repairs" role="group" aria-label="最多返工">
+                      <button type="button" data-val="0" aria-pressed="false">关闭</button>
+                      <button type="button" data-val="1" aria-pressed="true">1 次</button>
+                      <button type="button" data-val="2" aria-pressed="false">2 次</button>
+                    </div>
+                  </div>
+                  <label>单次 HTTP 输出上限（Token）<input type="number" name="max_output_tokens" min="256" max="8192" step="1" required></label>
+                </div>
+              </details>
+              <div class="preview-group">
+                <div class="section-head preview-head">
+                  <h2>派单预演</h2>
+                  <label id="project-field" hidden><select id="flow-project" aria-label="参考历史项目" title="参考历史项目"></select></label>
+                  <select id="flow-scenario" aria-label="预演场景">
+                    <option value="normal">常规开发</option>
+                    <option value="confirmed">需求已确认</option>
+                    <option value="small">单文件小改动</option>
+                    <option value="high_risk">高风险变更</option>
+                    <option value="coding">指定三角色协作</option>
+                  </select>
+                </div>
+                <div id="flow-preview" aria-live="polite"></div>
+                <div class="flow-footer">
+                  <p id="flow-message" role="status"></p>
+                  <div class="flow-actions">
+                    <button type="button" id="flow-reset">还原</button>
+                    <button class="primary" id="flow-save" type="submit" disabled><i data-icon="check"></i><span>应用工作流</span></button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </section>
+          <section class="tab-panel" id="panel-satellites" role="tabpanel" aria-labelledby="tab-satellites">
+            <div class="section-head"><h2>任务与会话</h2><span class="meta" id="sat-count-meta"></span></div>
+            <div id="satellite-list" class="satellite-list" aria-busy="true">正在读取任务…</div>
+            <div id="satellite-inspector"></div>
+          </section>
+          <section class="tab-panel" id="panel-providers" role="tabpanel" aria-labelledby="tab-providers" hidden>
+            <div class="section-head"><h2>算力池</h2><div class="actions"><span class="meta" id="pool-count-meta"></span><button type="button" id="btn-add-provider" class="primary"><i data-icon="plus"></i>接入模型</button></div></div>
+            <p class="muted" id="binding-note"></p>
+            <div id="provider-pool"></div>
+            <section id="local-routing" hidden>
+              <div class="section-head">
+                <h2>本机订阅余量</h2>
+                <button id="btn-sync" type="button"><i data-icon="reset"></i><span>刷新额度</span></button>
+              </div>
+              <div id="subscription-pools" aria-live="polite"></div>
+              <details class="collapsible-section">
+                <summary>
+                  <span>本机历史搭配与自动优选</span>
+                  <i data-icon="down"></i>
+                </summary>
+                <div class="section-head" style="margin-top: 10px;">
+                  <span class="meta">同项目同风险积累 3 次后启用优选</span>
+                  <button id="btn-auto" type="button" role="switch" aria-checked="false">自动优选</button>
+                </div>
+                <div id="combination-history"></div>
+              </details>
+            </section>
+            <details class="collapsible-section">
+              <summary>
+                <span>当前角色主备概览</span>
+                <i data-icon="down"></i>
+              </summary>
+              <div id="role-slots"></div>
+            </details>
+          </section>
+          <section class="tab-panel" id="panel-ledger" role="tabpanel" aria-labelledby="tab-ledger" hidden>
+            <div id="savings-hero" class="kpi-strip"></div>
+            <div id="token-split-card"></div>
+            <div class="section-head">
+              <h2>审计记录</h2>
+              <div class="rule-seg ledger-filter" id="ledger-filter" role="group" aria-label="筛选审计记录">
+                <button type="button" data-filter="all" aria-pressed="true">全部</button>
+                <button type="button" data-filter="gates" aria-pressed="false">门禁</button>
+                <button type="button" data-filter="dispatches" aria-pressed="false">派单</button>
+              </div>
+            </div>
+            <div id="ledger-gates-wrap">
+              <div class="section-head sub-head"><h3 id="gate-heading" style="margin:0">Advisor 门禁</h3><span class="meta" id="gate-budget-meta"></span></div>
+              <div id="gate-list"></div>
+            </div>
+            <div id="ledger-dispatches-wrap">
+              <div class="section-head sub-head"><h3 style="margin:0">派单与回执</h3></div>
+              <div id="dispatch-list"></div>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </main>
+    <dialog data-theme="light" id="provider-modal" aria-labelledby="provider-title">
+      <form id="provider-form">
+        <div class="section-head">
+          <h2 id="provider-title">接入模型</h2>
+          <button type="button" id="btn-cancel-provider" class="icon-button" aria-label="关闭"><i data-icon="close"></i></button>
+        </div>
+        <div class="kind-segmented" id="kind-segmented">
+          <button type="button" aria-pressed="true" data-kind="open_ai_compat">通用接口</button>
+          <button type="button" aria-pressed="false" data-kind="anthropic_api">Anthropic</button>
+          <button type="button" aria-pressed="false" data-kind="gemini_api">Gemini</button>
+          <button type="button" aria-pressed="false" data-kind="cli_subprocess">本地命令</button>
+        </div>
+        <input type="hidden" name="kind" value="open_ai_compat">
+        <div class="form-grid">
+          <label>标识代号<input name="id" placeholder="openrouter-pro" required></label>
+          <label>显示名称<input name="label" placeholder="OpenRouter" required></label>
+          <label>模型 ID<input name="model" placeholder="留空，接入后按连接读取"></label>
+          <label data-api>每日预算（美元）<input name="daily_budget_usd" type="number" min="0.000001" step="any" placeholder="可选"></label>
+          <label data-api>输入单价（美元 / 百万 token）<input name="input_usd_per_m" type="number" min="0" step="any" placeholder="未配置"></label>
+          <label data-api>输出单价（美元 / 百万 token）<input name="output_usd_per_m" type="number" min="0" step="any" placeholder="未配置"></label>
+          <label data-api class="wide">接口根地址<input name="base_url" inputmode="url" pattern="https?://.+" placeholder="https://api.openai.com/v1"></label>
+          <label data-api>密钥环境变量<input name="api_key_env" placeholder="OPENAI_API_KEY"></label>
+          <label data-api>本机密钥<input name="api_key" type="password" autocomplete="new-password" placeholder="可选，优先于环境变量"></label>
+          <label data-cli class="wide" hidden>启动命令和固定参数（JSON 数组）<input name="cli_command" placeholder='["codex", "exec"]'></label>
+        </div>
+        <p class="form-error" role="alert"></p>
+        <div class="modal-actions">
+          <button type="button" id="btn-cancel-provider-2">取消</button>
+          <button type="submit" class="primary">保存并加入算力池</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog data-theme="light" id="connect-modal" aria-labelledby="connect-title">
+      <div class="section-head"><h2 id="connect-title">接入 CLI / IDE</h2><button type="button" id="btn-close-connect" class="icon-button" aria-label="关闭"><i data-icon="close"></i></button></div>
+      <p>在原有客户端注册 Trine 的标准输入输出 MCP 服务，客户端和控制台共用同一份本机配置。</p>
+      <div class="section-head" style="margin-top: 16px;">
+        <h3>1. 注册 MCP 配置</h3>
+        <input type="hidden" id="client-kind" value="codex">
+        <div class="rule-seg" id="client-kind-seg" role="group" aria-label="客户端配置格式">
+          <button type="button" data-val="codex" aria-pressed="true">Codex / TOML</button>
+          <button type="button" data-val="json" aria-pressed="false">通用 / JSON</button>
+        </div>
+      </div>
+      <p id="config-location"></p>
+      <pre><code id="mcp-config"></code></pre>
+      <div class="connect-tools">
+        <button type="button" id="copy-config"><i data-icon="copy"></i>复制配置</button>
+        <a href="/skills/trine/SKILL.md" download="SKILL.md"><i data-icon="download"></i>下载 SKILL.md</a>
+      </div>
+      <h3>2. 终端自检与派单</h3>
+      <p id="skill-location"></p>
+      <pre><code id="cli-check">trine probe
+trine status</code></pre>
+      <div class="connect-tools">
+        <button type="button" id="copy-cli"><i data-icon="copy"></i>复制自检命令</button>
+      </div>
+      <p style="margin-top: 10px;">在对话中直接说「用 Trine 预演这个项目的开发流程」，或调用 <code>trine_status</code> / <code>trine_dispatch</code>。</p>
+      <div class="modal-actions"><button type="button" id="btn-close-connect-2" class="primary">知道了</button></div>
+    </dialog>
+    <noscript>请启用 JavaScript 查看实时星图。</noscript>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

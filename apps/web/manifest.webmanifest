@@ -1,0 +1,9 @@
+{
+  "name": "Trine Orbital Cockpit",
+  "short_name": "Trine",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#040810",
+  "theme_color": "#0a0e17",
+  "icons": [{ "src": "/assets/trine.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
