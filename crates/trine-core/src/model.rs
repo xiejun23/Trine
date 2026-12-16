@@ -46,7 +46,7 @@ impl PlanetId {
         }
     }
 
-    /// Canonical normalized 3D orbital anchor matching TriBody's balanced triangle.
+    /// Canonical normalized 3D orbital anchor in a balanced three-body triangle.
     pub fn default_anchor(&self) -> [f32; 3] {
         match self {
             PlanetId::Hub => [-0.55, -0.24, 0.28],

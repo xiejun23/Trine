@@ -170,4 +170,4 @@ git tag v0.1.0 && git push origin v0.1.0
 
 ---
 
-灵感源自 [TriBody-Agents](https://github.com/AFangTeam/TriBody-Agents) · MIT License
+MIT License
