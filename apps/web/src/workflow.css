@@ -208,7 +208,7 @@
     .flow-actions button { height: 38px; }
     #panel-satellites { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 32px; }
     #panel-satellites > .section-head { margin: 12px 0; }
-    .satellite-list { grid-column: 1; max-height: calc(100cqh - 128px); }
+    .satellite-list { grid-column: 1; max-height: max(120px, calc(100cqh - 128px)); }
     #satellite-inspector:not(:empty) { grid-area: 1/2/3; margin: 0; border: 0; }
     #role-slots, #provider-pool { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); column-gap: 28px; }
     #subscription-pools { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 28px; }
