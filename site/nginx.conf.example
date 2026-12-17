@@ -1,0 +1,28 @@
+# Drop into /etc/nginx/sites-available/trine.conf on your Aliyun ECS
+server {
+    listen 80;
+    server_name your-domain.com;
+
+    root /var/www/trine;
+    index index.html;
+
+    gzip on;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+
+    location = /release.json {
+        add_header Cache-Control "no-cache, must-revalidate";
+    }
+
+    location /downloads/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        autoindex off;
+    }
+
+    location /assets/ {
+        add_header Cache-Control "public, max-age=604800";
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

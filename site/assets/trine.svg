@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none">
+  <defs>
+    <linearGradient id="trine-blue" x1="18" y1="3" x2="5" y2="29" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#66A6FF"/>
+      <stop offset="100%" stop-color="#4285F4"/>
+    </linearGradient>
+    <linearGradient id="trine-red-gold" x1="18" y1="3" x2="32" y2="27" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EA4335"/>
+      <stop offset="100%" stop-color="#FBBC05"/>
+    </linearGradient>
+    <linearGradient id="trine-green" x1="7" y1="29" x2="32" y2="27" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34A853"/>
+      <stop offset="100%" stop-color="#38D39F"/>
+    </linearGradient>
+    <radialGradient id="trine-core" cx="38%" cy="34%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="48%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#F97316"/>
+    </radialGradient>
+    <linearGradient id="trine-flow" x1="4" y1="4" x2="32" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#93C5FD"/>
+      <stop offset="50%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#6EE7B7"/>
+    </linearGradient>
+    <style>
+      .orb {
+        transform-origin: 18px 19.6px;
+        animation: trine-bounce 3.3s cubic-bezier(.42, 0, .58, 1) infinite;
+      }
+      .hit-blue {
+        opacity: 0;
+        animation: trine-flash 3.3s ease-out infinite;
+        animation-delay: 0s;
+      }
+      .hit-red {
+        opacity: 0;
+        animation: trine-flash 3.3s ease-out infinite;
+        animation-delay: 1.1s;
+      }
+      .hit-green {
+        opacity: 0;
+        animation: trine-flash 3.3s ease-out infinite;
+        animation-delay: 2.2s;
+      }
+      .flow-line {
+        stroke-dasharray: 18 74;
+        stroke-dashoffset: 0;
+        animation: trine-glide 3.3s linear infinite;
+      }
+      @keyframes trine-bounce {
+        0%, 100% { transform: translate(-3.4px, -1.6px) scale(1.12, 0.90); }
+        7%       { transform: translate(-2.6px, -1.3px) scale(0.96, 1.04); }
+        33.3%    { transform: translate(3.4px, -1.6px) scale(1.12, 0.90); }
+        40.3%    { transform: translate(2.6px, -1.3px) scale(0.96, 1.04); }
+        66.6%    { transform: translate(0px, 2.5px) scale(1.14, 0.88); }
+        73.6%    { transform: translate(0px, 1.9px) scale(0.95, 1.05); }
+      }
+      @keyframes trine-flash {
+        0%   { opacity: 0.92; }
+        16%  { opacity: 0; }
+        100% { opacity: 0; }
+      }
+      @keyframes trine-glide {
+        from { stroke-dashoffset: 92; }
+        to   { stroke-dashoffset: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .orb, .hit-blue, .hit-red, .hit-green, .flow-line { animation: none; }
+        .orb { transform: none; }
+      }
+    </style>
+  </defs>
+
+  <!-- Base 3 interlocking ribbons -->
+  <path fill="url(#trine-blue)" d="M15.2 4.1a3.2 3.2 0 0 1 5.6 0l1.9 3.3-4.7 2.4L9.2 25.1H5.1a3.2 3.2 0 0 1-2.8-4.8Z"/>
+  <path fill="url(#trine-red-gold)" d="M18 9.8l4.7-2.4 10.9 18.8a3.2 3.2 0 0 1-2.8 4.8h-4.1l-3.9-6.6 2.5-1.5Z"/>
+  <path fill="url(#trine-green)" d="M9.2 25.1h17.5l3.1 5.3a3.2 3.2 0 0 1-2.8 1.6H9a3.2 3.2 0 0 1-2.8-1.6l-1.1-1.9 4.1-3.4Z"/>
+
+  <!-- Impact highlight overlays (light up when the core orb strikes each border) -->
+  <path class="hit-blue" fill="#DBEAFE" d="M15.2 4.1a3.2 3.2 0 0 1 5.6 0l1.9 3.3-4.7 2.4L9.2 25.1H5.1a3.2 3.2 0 0 1-2.8-4.8Z"/>
+  <path class="hit-red" fill="#FEF3C7" d="M18 9.8l4.7-2.4 10.9 18.8a3.2 3.2 0 0 1-2.8 4.8h-4.1l-3.9-6.6 2.5-1.5Z"/>
+  <path class="hit-green" fill="#D1FAE5" d="M9.2 25.1h17.5l3.1 5.3a3.2 3.2 0 0 1-2.8 1.6H9a3.2 3.2 0 0 1-2.8-1.6l-1.1-1.9 4.1-3.4Z"/>
+
+  <!-- Luminous energy thread gliding along the inner triangle contour -->
+  <path class="flow-line" d="M18 7.6 L28.8 26.4 L7.2 26.4 Z" stroke="url(#trine-flow)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.82"/>
+
+  <!-- Bouncing luminous core orb -->
+  <g class="orb">
+    <circle cx="18" cy="19.6" r="4.6" fill="#FDE047" opacity="0.28"/>
+    <circle cx="18" cy="19.6" r="2.7" fill="url(#trine-core)"/>
+  </g>
+</svg>

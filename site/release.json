@@ -1,0 +1,44 @@
+{
+  "version": "v0.1.0",
+  "published_at": "2026-12-17",
+  "repo": "xiejun23/Trine",
+  "mirror_available": false,
+  "assets": {
+    "macos-arm64": {
+      "label": "macOS (Apple Silicon)",
+      "label_en": "macOS (Apple Silicon)",
+      "arch": "M1 / M2 / M3 / M4 · arm64",
+      "file": "trine-v0.1.0-aarch64-apple-darwin.tar.gz",
+      "size": "7.3 MB",
+      "github_url": "https://github.com/xiejun23/Trine/releases/download/v0.1.0/trine-v0.1.0-aarch64-apple-darwin.tar.gz",
+      "mirror_url": "./downloads/trine-v0.1.0-aarch64-apple-darwin.tar.gz"
+    },
+    "macos-x64": {
+      "label": "macOS (Intel)",
+      "label_en": "macOS (Intel)",
+      "arch": "x86_64",
+      "file": "trine-v0.1.0-x86_64-apple-darwin.tar.gz",
+      "size": "7.6 MB",
+      "github_url": "https://github.com/xiejun23/Trine/releases/download/v0.1.0/trine-v0.1.0-x86_64-apple-darwin.tar.gz",
+      "mirror_url": "./downloads/trine-v0.1.0-x86_64-apple-darwin.tar.gz"
+    },
+    "windows-x64": {
+      "label": "Windows",
+      "label_en": "Windows",
+      "arch": "Windows 10/11 · x64 (.zip)",
+      "file": "trine-v0.1.0-x86_64-pc-windows-msvc.zip",
+      "size": "7.8 MB",
+      "github_url": "https://github.com/xiejun23/Trine/releases/download/v0.1.0/trine-v0.1.0-x86_64-pc-windows-msvc.zip",
+      "mirror_url": "./downloads/trine-v0.1.0-x86_64-pc-windows-msvc.zip"
+    },
+    "linux-x64": {
+      "label": "Linux",
+      "label_en": "Linux",
+      "arch": "x86_64 · Ubuntu / Debian / Arch",
+      "file": "trine-v0.1.0-x86_64-unknown-linux-gnu.tar.gz",
+      "size": "7.5 MB",
+      "github_url": "https://github.com/xiejun23/Trine/releases/download/v0.1.0/trine-v0.1.0-x86_64-unknown-linux-gnu.tar.gz",
+      "mirror_url": "./downloads/trine-v0.1.0-x86_64-unknown-linux-gnu.tar.gz"
+    }
+  }
+}

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="page-type" content="software" />
+  <meta name="site-kind" content="software" />
+  <meta name="theme-color" content="#05070e" />
+  <meta name="description" content="Trine — Rust 本地多模型协同路由、MCP 网关与 3D 星图监工台。不改原有终端入口，18 MB 常驻后台。" />
+  <title>Trine · 本地多模型协同路由与 3D 星图监工台</title>
+  <link rel="icon" href="./assets/trine.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@600;700&display=swap" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Fixed Frosted Glass Navigation -->
+  <header class="nav" id="site-nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#hero" aria-label="Trine">
+        <img src="./assets/trine.svg" alt="" width="28" height="28" />
+        <span class="wordmark" aria-hidden="true"><span class="g-b">T</span><span class="g-r">r</span><span class="g-y">i</span><span class="g-b">n</span><span class="g-g">e</span></span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#routing" data-i18n="nav_routing">协同机制</a>
+        <a href="#showcase" data-i18n="nav_showcase">实机界面</a>
+        <a href="#proof" data-i18n="nav_proof">工程指标</a>
+        <a href="#download" data-i18n="nav_download">下载安装</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" id="lang-toggle" class="nav-pill" aria-label="切换语言">EN</button>
+        <a class="nav-pill" href="https://github.com/xiejun23/Trine" target="_blank" rel="noopener">GitHub</a>
+        <a class="nav-cta" href="#download" id="nav-download-cta" data-i18n="nav_cta">获取 v0.1.0</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- SCREEN 1: Live WebGL Cosmic Hero -->
+    <section class="hero" id="hero">
+      <div class="hero-nebula" aria-hidden="true"></div>
+      <canvas id="hero-gl" class="hero-gl" aria-hidden="true"></canvas>
+      <div class="hero-vignette" aria-hidden="true"></div>
+
+      <div class="container hero-content" data-enter>
+        <div class="release-badge">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="hero-version">v0.1.0 正式发布 · 纯 Rust 零依赖</span>
+        </div>
+
+        <h1 class="hero-title" data-i18n="hero_title">
+          不改你熟悉的终端，<br />让多模型三体协同。
+        </h1>
+
+        <p class="hero-lead" data-i18n="hero_lead">
+          挂载到 Codex、Antigravity、Claude Code 或 Cursor 背后。便宜快的模型扛编码测试，顶级模型守关键评审，常驻后台仅 18 MB。
+        </p>
+
+        <div class="hero-cta-row">
+          <a id="hero-primary-dl" class="btn-hero-primary" href="#download">
+            <span class="dl-icon" aria-hidden="true">↓</span>
+            <span id="hero-dl-label">下载适合本机的版本 · v0.1.0</span>
+          </a>
+          <button type="button" id="hero-copy-prompt" class="btn-hero-secondary">
+            <span id="hero-copy-label" data-i18n="hero_copy">复制一句话让 Agent 自动安装</span>
+          </button>
+        </div>
+
+        <p class="hero-os-note" id="hero-os-note">
+          已识别你的设备 · <a href="#download">查看全部 4 个平台与源码构建</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: Daylight Interactive 3-Track Routing Simulator -->
+    <section class="section section-light" id="routing">
+      <div class="container">
+        <div class="section-header" data-reveal>
+          <span class="eyebrow" data-i18n="routing_eyebrow">三轨智能调度</span>
+          <h2 class="section-title" data-i18n="routing_title">小改动零打扰，大需求自动接力。</h2>
+          <p class="section-sub" data-i18n="routing_sub">点击下方场景，直观查看 Trine 如何在不切换终端的前提下分配算力与保护高阶额度。</p>
+        </div>
+
+        <div class="sim-controls" role="tablist" aria-label="路由场景模拟" data-reveal>
+          <button type="button" class="sim-tab active" data-scenario="small" role="tab" aria-selected="true" data-i18n="sc_small">日常小改</button>
+          <button type="button" class="sim-tab" data-scenario="refactor" role="tab" aria-selected="false" data-i18n="sc_refactor">多文件重构</button>
+          <button type="button" class="sim-tab" data-scenario="critical" role="tab" aria-selected="false" data-i18n="sc_critical">高风险变更</button>
+        </div>
+
+        <div class="sim-stage" data-reveal>
+          <div class="sim-diagram" id="sim-diagram">
+            <svg viewBox="0 0 1000 260" preserveAspectRatio="none" class="flow-svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="lane-hub" gradientUnits="userSpaceOnUse" x1="540" y1="130" x2="740" y2="44">
+                  <stop offset="0%" stop-color="#4285F4" stop-opacity="0.35" />
+                  <stop offset="100%" stop-color="#4285F4" />
+                </linearGradient>
+                <linearGradient id="lane-exec" gradientUnits="userSpaceOnUse" x1="540" y1="130" x2="740" y2="130">
+                  <stop offset="0%" stop-color="#10B981" stop-opacity="0.35" />
+                  <stop offset="100%" stop-color="#10B981" />
+                </linearGradient>
+                <linearGradient id="lane-adv" gradientUnits="userSpaceOnUse" x1="540" y1="130" x2="740" y2="216">
+                  <stop offset="0%" stop-color="#F97316" stop-opacity="0.35" />
+                  <stop offset="100%" stop-color="#F97316" />
+                </linearGradient>
+              </defs>
+
+              <!-- Entry (0..220) -> MCP (380..540) -->
+              <path id="path-entry" class="flow-path active" d="M 220 130 L 380 130" stroke="#0f172a" />
+              <circle class="flow-pulse active" r="4.5" fill="#0f172a">
+                <animateMotion dur="1.7s" repeatCount="indefinite" path="M 220 130 L 380 130" />
+              </circle>
+
+              <!-- MCP (540) -> Hub (740, 44) -->
+              <path id="path-hub" class="flow-path" d="M 540 130 C 620 130, 640 44, 740 44" stroke="url(#lane-hub)" />
+              <circle id="pulse-hub" class="flow-pulse" r="4.5" fill="#4285F4">
+                <animateMotion dur="2.0s" repeatCount="indefinite" path="M 540 130 C 620 130, 640 44, 740 44" />
+              </circle>
+
+              <!-- MCP (540) -> Executor (740, 130) -->
+              <path id="path-exec" class="flow-path" d="M 540 130 L 740 130" stroke="url(#lane-exec)" />
+              <circle id="pulse-exec" class="flow-pulse" r="4.5" fill="#10B981">
+                <animateMotion dur="1.6s" repeatCount="indefinite" path="M 540 130 L 740 130" />
+              </circle>
+
+              <!-- MCP (540) -> Advisor (740, 216) -->
+              <path id="path-adv" class="flow-path" d="M 540 130 C 620 130, 640 216, 740 216" stroke="url(#lane-adv)" />
+              <circle id="pulse-adv" class="flow-pulse" r="4.5" fill="#F97316">
+                <animateMotion dur="2.2s" repeatCount="indefinite" path="M 540 130 C 620 130, 640 216, 740 216" />
+              </circle>
+            </svg>
+
+            <div class="node node-entry">
+              <strong data-i18n="node_entry">你原来的终端</strong>
+              <span>Codex · Antigravity · Claude</span>
+            </div>
+
+            <div class="node node-mcp">
+              <strong>trine-mcp</strong>
+              <span class="mono">7.2 MB · stdio</span>
+            </div>
+
+            <div class="node-lanes">
+              <div class="node node-planet" id="node-hub">
+                <span class="node-dot dot-hub"></span>
+                <div>
+                  <strong>Hub</strong>
+                  <span data-i18n="node_hub_desc">小改直达 · 需求澄清</span>
+                </div>
+              </div>
+              <div class="node node-planet" id="node-exec">
+                <span class="node-dot dot-exec"></span>
+                <div>
+                  <strong>Executor</strong>
+                  <span data-i18n="node_exec_desc">主力编码 · 自动降级链</span>
+                </div>
+              </div>
+              <div class="node node-planet" id="node-adv">
+                <span class="node-dot dot-adv"></span>
+                <div>
+                  <strong>Advisor</strong>
+                  <span data-i18n="node_adv_desc">5h 门禁 · 方案与代码评审</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sim-readout" id="sim-readout">
+            <div>
+              <span class="readout-k" data-i18n="ro_route">调度路径</span>
+              <strong id="ro-path">Hub 直接处理（Track 0）</strong>
+            </div>
+            <div>
+              <span class="readout-k" data-i18n="ro_gate">高阶门禁</span>
+              <strong id="ro-gate">不消耗 · 保持 3/3 余量</strong>
+            </div>
+            <div>
+              <span class="readout-k" data-i18n="ro_save">相对全高阶节省</span>
+              <strong id="ro-save" class="mono accent-green">~92%</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: Real Product UI Showcase (Obsidian Studio) -->
+    <section class="section section-dark" id="showcase">
+      <div class="container">
+        <div class="section-header" data-reveal>
+          <span class="eyebrow" data-i18n="show_eyebrow">实机控制台</span>
+          <h2 class="section-title" data-i18n="show_title">副屏上的深空天文仪。</h2>
+          <p class="section-sub" data-i18n="show_sub">零构建原生嵌入 Rust 二进制，支持局域网与 iPad 只读监工，一眼定位每个运行中的本地项目。</p>
+        </div>
+
+        <div class="showcase-tabs" role="tablist" data-reveal>
+          <button type="button" class="show-tab active" data-shot="tasks" role="tab" aria-selected="true" data-i18n="shot_tasks">协同星图与任务监工</button>
+          <button type="button" class="show-tab" data-shot="workflow" role="tab" aria-selected="false" data-i18n="shot_workflow">策略工作流与无成本预演</button>
+        </div>
+
+        <div class="app-frame" data-reveal>
+          <div class="app-chrome" aria-hidden="true">
+            <span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>
+            <span class="chrome-url mono">http://127.0.0.1:8765/</span>
+          </div>
+          <div class="app-screen">
+            <img id="shot-tasks" class="shot active" src="./assets/cockpit-tasks.png" alt="Trine 协同星图与任务监工台实机界面" />
+            <img id="shot-workflow" class="shot" src="./assets/cockpit-workflow.png" alt="Trine 策略工作流与派单预演实机界面" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: Engineering Proof Metrics (Clean Daylight) -->
+    <section class="section section-light" id="proof">
+      <div class="container">
+        <div class="section-header" data-reveal>
+          <span class="eyebrow" data-i18n="proof_eyebrow">工程底座</span>
+          <h2 class="section-title" data-i18n="proof_title">用系统级工具的标准做 AI 路由。</h2>
+        </div>
+
+        <div class="metrics-grid" data-reveal>
+          <article class="metric-card">
+            <div class="metric-num mono"><span data-count="18">18</span><small>MB</small></div>
+            <h3 data-i18n="m1_t">双进程常驻内存</h3>
+            <p data-i18n="m1_d">纯 Rust 编译为两个静态二进制（trine + trine-mcp），彻底摆脱 Python 与 Node 运行时。</p>
+          </article>
+          <article class="metric-card">
+            <div class="metric-num mono"><span data-count="5">5</span><small>h</small></div>
+            <h3 data-i18n="m2_t">事务级门禁保护</h3>
+            <p data-i18n="m2_d">SQLite 写事务串行预占 Advisor 评审名额，上游失败自动退还，绝不白烧高阶额度。</p>
+          </article>
+          <article class="metric-card">
+            <div class="metric-num mono"><span data-count="300">300</span><small>s</small></div>
+            <h3 data-i18n="m3_t">长任务弹性执行</h3>
+            <p data-i18n="m3_d">支持 DeepSeek / OpenAI / Anthropic / Gemini / Ollama 与本地 Codex CLI 自由混搭与自动降级。</p>
+          </article>
+          <article class="metric-card">
+            <div class="metric-num mono"><span data-count="0">0</span><small data-i18n="m4_u">上传</small></div>
+            <h3 data-i18n="m4_t">纯本机隐私边界</h3>
+            <p data-i18n="m4_d">所有配置与账本留在你的硬盘，本机会话探测只读目录与时间戳，绝不读取或上传私有对话。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: Smart OS Download & Aliyun Mirror Hub -->
+    <section class="section section-dark section-download" id="download">
+      <div class="container">
+        <div class="section-header" data-reveal>
+          <span class="eyebrow" data-i18n="dl_eyebrow">30 秒开始使用</span>
+          <h2 class="section-title" data-i18n="dl_title">选择你的系统，解压即跑。</h2>
+          <p class="section-sub" id="dl-subtitle" data-i18n="dl_sub">每个压缩包均已内置 trine、trine-mcp 与客户端技能文件，无需安装 Rust。</p>
+        </div>
+
+        <div class="mirror-bar" data-reveal>
+          <span class="mirror-label" data-i18n="dl_source">下载线路：</span>
+          <div class="mirror-seg" id="mirror-seg" role="group" aria-label="选择下载线路">
+            <button type="button" data-source="mirror" aria-pressed="false" id="btn-src-mirror" data-i18n="src_mirror">阿里云加速镜像</button>
+            <button type="button" data-source="github" aria-pressed="true" id="btn-src-github">GitHub Releases</button>
+          </div>
+          <span class="mono version-chip" id="dl-version-chip">v0.1.0</span>
+        </div>
+
+        <div class="platform-grid" id="platform-grid" data-reveal></div>
+
+        <div class="agent-box" data-reveal>
+          <div class="agent-box-head">
+            <div>
+              <strong data-i18n="agent_t">或者，复制一句话让你的 Agent 自动完成安装与 MCP 接入</strong>
+              <span data-i18n="agent_d">适用于 Antigravity、Codex CLI、Claude Code</span>
+            </div>
+            <button type="button" id="btn-copy-agent" class="btn-copy" data-i18n="btn_copy">复制指令</button>
+          </div>
+          <pre><code id="agent-prompt-code" data-i18n="agent_prompt">请从 https://github.com/xiejun23/Trine 拉取 Trine 到本机，运行 cargo build --workspace --release --locked 编译，执行 ./target/release/trine probe 检查本机环境，将 target/release/trine-mcp 注册到我的 MCP 配置并安装 skills/trine/SKILL.md，最后启动 Demo 预览并给我访问链接。</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="./assets/trine.svg" alt="" width="20" height="20" />
+        <span>Trine · MIT License</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/xiejun23/Trine" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/xiejun23/Trine/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/xiejun23/Trine/blob/main/docs/architecture.md" target="_blank" rel="noopener" data-i18n="foot_arch">架构文档</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./hero-gl.js"></script>
+  <script src="./main.js"></script>
+</body>
+</html>
