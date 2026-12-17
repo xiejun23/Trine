@@ -34,7 +34,7 @@
     "linux-x64": {
       "label": "Linux",
       "label_en": "Linux",
-      "arch": "x86_64 · Ubuntu / Debian / Arch",
+      "arch": "x86_64 · Ubuntu / Debian",
       "file": "trine-v0.1.0-x86_64-unknown-linux-gnu.tar.gz",
       "size": "7.5 MB",
       "github_url": "https://github.com/xiejun23/Trine/releases/download/v0.1.0/trine-v0.1.0-x86_64-unknown-linux-gnu.tar.gz",

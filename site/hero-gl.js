@@ -1,229 +1,247 @@
-/* Trine Hero Live WebGL Celestial Stage
- * Renders 3 procedural 3D bodies (Sun, Earth, Moon) + crisp starfield with smooth mouse parallax.
+/* Trine Interactive Daylight Floating Orbs & Magnetic Particle Field
+ * Inspired by Google Antigravity / Google Labs interactive hero physics on a luminous light canvas:
+ * - 3 sculpted 3D-shaded floating celestial orbs (Sun Gold, Earth Emerald-Ocean, Moon Cobalt-Silver)
+ *   that gently float in zero-gravity and smoothly follow the user's cursor with spring inertia & depth parallax.
+ * - ~56 delicate Google 4-color constellation particles with subtle magnetic attraction & hairline threads near the cursor.
  */
 (() => {
   'use strict';
 
   const canvas = document.getElementById('hero-gl');
   if (!canvas) return;
-  const gl = canvas.getContext('webgl', { alpha: true, antialias: true });
-  if (!gl) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
 
-  const VS = `
-    attribute vec2 a_pos;
-    void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
-  `;
-
-  const FS = `
-    precision highp float;
-    uniform vec2 u_res;
-    uniform float u_time;
-    uniform vec2 u_mouse;
-
-    float hash3(vec3 p) {
-      p = fract(p * vec3(0.1031, 0.1030, 0.0973));
-      p += dot(p, p.yxz + 33.33);
-      return fract((p.x + p.y) * p.z);
-    }
-    float noise3(vec3 p) {
-      vec3 i = floor(p), f = fract(p);
-      f = f * f * (3.0 - 2.0 * f);
-      float n000 = hash3(i);
-      float n100 = hash3(i + vec3(1,0,0));
-      float n010 = hash3(i + vec3(0,1,0));
-      float n110 = hash3(i + vec3(1,1,0));
-      float n001 = hash3(i + vec3(0,0,1));
-      float n101 = hash3(i + vec3(1,0,1));
-      float n011 = hash3(i + vec3(0,1,1));
-      float n111 = hash3(i + vec3(1,1,1));
-      return mix(
-        mix(mix(n000, n100, f.x), mix(n010, n110, f.x), f.y),
-        mix(mix(n001, n101, f.x), mix(n011, n111, f.x), f.y),
-        f.z
-      );
-    }
-    float fbm(vec3 p) {
-      float v = 0.0, a = 0.5;
-      for (int i = 0; i < 4; i++) {
-        v += a * noise3(p);
-        p = p * 2.03 + vec3(13.1, 27.7, 9.3);
-        a *= 0.5;
-      }
-      return v;
-    }
-    mat3 rotY(float a) {
-      float s = sin(a), c = cos(a);
-      return mat3(c, 0.0, s, 0.0, 1.0, 0.0, -s, 0.0, c);
-    }
-
-    vec4 drawSun(vec2 px, vec2 center, float radius) {
-      vec2 d = (px - center) / radius;
-      float r2 = dot(d, d), r = sqrt(r2);
-      if (r > 2.35) return vec4(0.0);
-      float ang = atan(d.y, d.x);
-      float flare = fbm(vec3(cos(ang) * 2.2, sin(ang) * 2.2, u_time * 0.25));
-      float corona = exp(-(r - 0.92) * (3.1 - flare * 0.9)) * smoothstep(2.35, 1.32, r);
-      vec3 cCol = mix(vec3(1.0, 0.38, 0.08), vec3(1.0, 0.84, 0.36), clamp(1.3 - r * 0.5, 0.0, 1.0));
-      if (r2 >= 1.0) return vec4(cCol * corona * 0.95, corona * 0.8);
-
-      float nz = sqrt(max(0.0, 1.0 - r2));
-      vec3 n = normalize(vec3(d.x, -d.y, nz));
-      vec3 sn = rotY(u_time * 0.06) * n;
-      float turb = fbm(sn * 5.6 + vec3(u_time * 0.14, -u_time * 0.10, 0.0));
-      vec3 col = mix(vec3(0.75, 0.20, 0.03), vec3(1.0, 0.78, 0.24), smoothstep(0.28, 0.72, turb));
-      col = mix(col, vec3(1.0, 0.98, 0.88), smoothstep(0.68, 0.92, turb));
-      col *= 0.62 + 0.48 * pow(nz, 0.45);
-      col += vec3(1.0, 0.70, 0.24) * pow(1.0 - nz, 3.0) * 0.7;
-      return vec4(col, 1.0);
-    }
-
-    vec4 drawEarth(vec2 px, vec2 center, float radius, vec2 sunPx) {
-      vec2 d = (px - center) / radius;
-      float r2 = dot(d, d), r = sqrt(r2);
-      if (r > 1.46) return vec4(0.0);
-      vec2 toSun = sunPx - center;
-      vec3 lDir = normalize(vec3(toSun.x, -toSun.y, max(120.0, length(toSun) * 0.45)));
-      if (r2 >= 1.0) {
-        float atmo = exp(-(r - 1.0) * 8.0);
-        return vec4(vec3(0.22, 0.68, 1.0) * atmo * 0.9, atmo * 0.75);
-      }
-      float nz = sqrt(max(0.0, 1.0 - r2));
-      vec3 n = normalize(vec3(d.x, -d.y, nz));
-      vec3 rn = rotY(u_time * 0.075) * n;
-      float elev = fbm(rn * 2.8 + vec3(1.4, -0.5, 2.0));
-      float isLand = smoothstep(0.50, 0.53, elev);
-      vec3 ocean = mix(vec3(0.03, 0.13, 0.32), vec3(0.08, 0.42, 0.68), smoothstep(0.32, 0.50, elev));
-      vec3 land = mix(vec3(0.10, 0.48, 0.32), vec3(0.46, 0.44, 0.30), smoothstep(0.56, 0.74, elev));
-      vec3 surf = mix(ocean, land, isLand);
-      float cloud = smoothstep(0.52, 0.74, fbm(rotY(u_time * 0.12) * n * 4.2));
-      float ndl = dot(n, lDir);
-      float day = smoothstep(-0.15, 0.22, ndl);
-      vec3 dayCol = mix(surf * (0.15 + 0.92 * max(0.0, ndl)), vec3(0.95, 0.98, 1.0) * (0.2 + 0.85 * max(0.0, ndl)), cloud * 0.75);
-      vec3 nightCol = surf * 0.06 + vec3(1.0, 0.78, 0.38) * step(0.87, hash3(floor(rn * 44.0))) * isLand * 0.65;
-      vec3 col = mix(nightCol, dayCol, day) + vec3(0.24, 0.74, 1.0) * pow(1.0 - nz, 3.0) * (0.25 + 0.7 * day);
-      return vec4(col, 1.0);
-    }
-
-    vec4 drawMoon(vec2 px, vec2 center, float radius, vec2 sunPx) {
-      vec2 d = (px - center) / radius;
-      float r2 = dot(d, d), r = sqrt(r2);
-      if (r > 1.30) return vec4(0.0);
-      vec2 toSun = sunPx - center;
-      vec3 lDir = normalize(vec3(toSun.x, -toSun.y, max(120.0, length(toSun) * 0.45)));
-      if (r2 >= 1.0) {
-        float aura = exp(-(r - 1.0) * 9.5);
-        return vec4(vec3(0.70, 0.82, 0.98) * aura * 0.4, aura * 0.4);
-      }
-      float nz = sqrt(max(0.0, 1.0 - r2));
-      vec3 n = normalize(vec3(d.x, -d.y, nz));
-      vec3 rn = rotY(u_time * 0.03) * n;
-      float maria = smoothstep(0.42, 0.64, fbm(rn * 2.5 + vec3(2.8, 1.0, -2.0)));
-      vec3 albedo = mix(vec3(0.36, 0.40, 0.48), vec3(0.84, 0.87, 0.92), maria);
-      float ndl = max(0.0, dot(n, lDir));
-      vec3 col = albedo * (0.12 + 0.96 * ndl) + vec3(0.62, 0.76, 0.96) * pow(1.0 - nz, 3.0) * 0.35;
-      return vec4(col, 1.0);
-    }
-
-    void main() {
-      vec2 px = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y);
-      vec3 col = vec3(0.0);
-      float alpha = 0.0;
-
-      // Subtle pinprick starfield
-      vec2 sp = (px - u_res * 0.5) / min(u_res.x, u_res.y) + u_mouse * 0.03;
-      vec2 gv = fract(sp * 64.0) - 0.5;
-      vec2 id = floor(sp * 64.0);
-      float rnd = hash3(vec3(id, 9.1));
-      if (rnd > 0.955) {
-        float d = length(gv);
-        float tw = 0.7 + 0.3 * sin(u_time * 2.2 + rnd * 50.0);
-        float st = exp(-d * d / 0.0055) * tw * 0.7;
-        col += vec3(0.90, 0.95, 1.0) * st;
-        alpha = max(alpha, st);
-      }
-
-      // Position the 3 celestial bodies asymmetrically on the right side of the Hero!
-      float unit = min(u_res.x, u_res.y);
-      vec2 par = u_mouse * unit * 0.035;
-      vec2 sunPos   = vec2(u_res.x * 0.80, u_res.y * 0.28) + par * 0.7 + vec2(cos(u_time * 0.22) * 8.0, sin(u_time * 0.18) * 6.0);
-      vec2 earthPos = vec2(u_res.x * 0.87, u_res.y * 0.68) + par * 1.2 + vec2(sin(u_time * 0.25) * 10.0, cos(u_time * 0.20) * 7.0);
-      vec2 moonPos  = vec2(u_res.x * 0.70, u_res.y * 0.64) + par * 0.9 + vec2(cos(u_time * 0.30) * 7.0, sin(u_time * 0.26) * 7.0);
-
-      vec4 l1 = drawSun(px, sunPos, unit * 0.125);
-      vec4 l2 = drawMoon(px, moonPos, unit * 0.068, sunPos);
-      vec4 l3 = drawEarth(px, earthPos, unit * 0.092, sunPos);
-
-      for (int i = 0; i < 3; i++) {
-        vec4 layer = i == 0 ? l1 : (i == 1 ? l2 : l3);
-        if (layer.a > 0.001) {
-          if (layer.a >= 0.999) {
-            col = layer.rgb;
-            alpha = 1.0;
-          } else {
-            col += layer.rgb;
-            alpha = clamp(alpha + layer.a, 0.0, 1.0);
-          }
-        }
-      }
-      gl_FragColor = vec4(col, alpha);
-    }
-  `;
-
-  function compile(type, src) {
-    const s = gl.createShader(type);
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
-  }
-
-  const vs = compile(gl.VERTEX_SHADER, VS);
-  const fs = compile(gl.FRAGMENT_SHADER, FS);
-  if (!vs || !fs) return;
-  const prog = gl.createProgram();
-  gl.attachShader(prog, vs);
-  gl.attachShader(prog, fs);
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
-
-  const buf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
-  const loc = gl.getAttribLocation(prog, 'a_pos');
-  gl.useProgram(prog);
-  gl.enableVertexAttribArray(loc);
-  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-
-  const uRes = gl.getUniformLocation(prog, 'u_res');
-  const uTime = gl.getUniformLocation(prog, 'u_time');
-  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
-
-  let mx = 0, my = 0, tx = 0, ty = 0;
-  window.addEventListener('pointermove', e => {
-    tx = (e.clientX / window.innerWidth - 0.5) * 2;
-    ty = (e.clientY / window.innerHeight - 0.5) * 2;
-  }, { passive: true });
-
-  const start = performance.now();
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function render(now) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.floor(canvas.clientWidth * dpr);
-    const h = Math.floor(canvas.clientHeight * dpr);
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-      gl.viewport(0, 0, w, h);
+  const GOOGLE_COLORS = ['#4285F4', '#EA4335', '#FBBC05', '#34A853'];
+
+  // 3 signature floating orbs with different spring weights & depth parallax
+  const ORBS = [
+    {
+      id: 'sun',
+      homeFx: 0.78, homeFy: 0.28,
+      r: 58,
+      x: 0, y: 0, vx: 0, vy: 0,
+      follow: 0.24, spring: 0.032, damp: 0.86,
+      phase: 0.0, speed: 0.9,
+      c0: '#FFF7D6', c1: '#FBBF24', c2: '#F97316', glow: 'rgba(249, 115, 22, 0.22)',
+    },
+    {
+      id: 'earth',
+      homeFx: 0.84, homeFy: 0.72,
+      r: 46,
+      x: 0, y: 0, vx: 0, vy: 0,
+      follow: 0.36, spring: 0.026, damp: 0.85,
+      phase: 2.1, speed: 1.1,
+      c0: '#E0F2FE', c1: '#38BDF8', c2: '#10B981', glow: 'rgba(16, 185, 129, 0.22)',
+    },
+    {
+      id: 'moon',
+      homeFx: 0.16, homeFy: 0.74,
+      r: 36,
+      x: 0, y: 0, vx: 0, vy: 0,
+      follow: 0.18, spring: 0.038, damp: 0.88,
+      phase: 4.2, speed: 0.8,
+      c0: '#F8FAFC', c1: '#93C5FD', c2: '#4285F4', glow: 'rgba(66, 133, 244, 0.20)',
+    },
+  ];
+
+  // Delicate floating constellation dots in Google 4 colors
+  const DOTS = Array.from({ length: 58 }, (_, i) => {
+    const s1 = Math.sin(i * 127.1 + 31.7) * 43758.5453;
+    const s2 = Math.sin(i * 269.5 + 183.3) * 43758.5453;
+    const fx = s1 - Math.floor(s1);
+    const fy = s2 - Math.floor(s2);
+    return {
+      fx, fy,
+      x: 0, y: 0, vx: 0, vy: 0,
+      r: 2.0 + (i % 4) * 0.85,
+      color: GOOGLE_COLORS[i % 4],
+      phase: i * 0.7,
+      depth: 0.4 + (i % 3) * 0.35,
+    };
+  });
+
+  let w = 0, h = 0, dpr = 1;
+  let initialized = false;
+  const pointer = { x: -9999, y: -9999, active: false };
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = Math.max(320, Math.floor(rect.width));
+    h = Math.max(420, Math.floor(rect.height));
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
     }
-    mx += (tx - mx) * 0.06;
-    my += (ty - my) * 0.06;
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform2f(uRes, w, h);
-    gl.uniform1f(uTime, reduced ? 4.2 : (now - start) * 0.001);
-    gl.uniform2f(uMouse, mx, my);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    if (!reduced) requestAnimationFrame(render);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!initialized) {
+      for (const o of ORBS) {
+        o.x = o.homeFx * w;
+        o.y = o.homeFy * h;
+      }
+      for (const d of DOTS) {
+        d.x = d.fx * w;
+        d.y = d.fy * h;
+      }
+      initialized = true;
+    }
   }
-  requestAnimationFrame(render);
+
+  window.addEventListener('pointermove', e => {
+    const rect = canvas.getBoundingClientRect();
+    if (e.clientY >= rect.top && e.clientY <= rect.bottom) {
+      pointer.x = e.clientX - rect.left;
+      pointer.y = e.clientY - rect.top;
+      pointer.active = true;
+    } else {
+      pointer.active = false;
+    }
+  }, { passive: true });
+
+  window.addEventListener('pointerleave', () => { pointer.active = false; });
+
+  function drawOrb(o, t) {
+    // Soft ambient float shadow
+    const bloom = ctx.createRadialGradient(o.x, o.y + o.r * 0.12, o.r * 0.2, o.x, o.y, o.r * 2.15);
+    bloom.addColorStop(0, o.glow);
+    bloom.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = bloom;
+    ctx.beginPath();
+    ctx.arc(o.x, o.y, o.r * 2.15, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sculpted 3D glass-sphere gradient
+    const gx = o.x - o.r * 0.34;
+    const gy = o.y - o.r * 0.34;
+    const body = ctx.createRadialGradient(gx, gy, o.r * 0.08, o.x, o.y, o.r);
+    body.addColorStop(0, o.c0);
+    body.addColorStop(0.42, o.c1);
+    body.addColorStop(1, o.c2);
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Crisp orbital ring tilted around the sphere
+    ctx.save();
+    ctx.translate(o.x, o.y);
+    ctx.rotate(-0.35 + Math.sin(t * 0.4 + o.phase) * 0.08);
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.10)';
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, o.r * 1.48, o.r * 0.42, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Orbiting mini satellite dot on the ring
+    const ang = t * (0.75 + o.speed * 0.25) + o.phase;
+    const sx = Math.cos(ang) * o.r * 1.48;
+    const sy = Math.sin(ang) * o.r * 0.42;
+    ctx.fillStyle = o.c2;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(sx - 1, sy - 1, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Specular glass highlight
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.beginPath();
+    ctx.ellipse(gx + o.r * 0.08, gy + o.r * 0.08, o.r * 0.22, o.r * 0.13, -0.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const start = performance.now();
+
+  function frame(now) {
+    resize();
+    const t = reduced ? 0 : (now - start) * 0.001;
+    ctx.clearRect(0, 0, w, h);
+
+    // 1. Update & draw Google-palette magnetic constellation dots
+    for (const d of DOTS) {
+      const homeX = d.fx * w + Math.cos(t * 0.55 + d.phase) * 14 * d.depth;
+      const homeY = d.fy * h + Math.sin(t * 0.48 + d.phase) * 12 * d.depth;
+
+      let targetX = homeX;
+      let targetY = homeY;
+      if (pointer.active && !reduced) {
+        const dx = pointer.x - d.x;
+        const dy = pointer.y - d.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 220 && dist > 1) {
+          const pull = (1 - dist / 220) * 44 * d.depth;
+          targetX += (dx / dist) * pull;
+          targetY += (dy / dist) * pull;
+        }
+      }
+
+      d.vx = (d.vx + (targetX - d.x) * 0.045) * 0.84;
+      d.vy = (d.vy + (targetY - d.y) * 0.045) * 0.84;
+      d.x += d.vx;
+      d.y += d.vy;
+
+      // Delicate magnetic thread to cursor when close
+      if (pointer.active) {
+        const dist = Math.hypot(pointer.x - d.x, pointer.y - d.y);
+        if (dist < 145) {
+          ctx.strokeStyle = d.color;
+          ctx.globalAlpha = (1 - dist / 145) * 0.22;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(pointer.x, pointer.y);
+          ctx.stroke();
+        }
+      }
+
+      ctx.globalAlpha = 0.52;
+      ctx.fillStyle = d.color;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 2. Subtle connecting curves between the 3 floating orbs
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.06)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 6]);
+    ctx.beginPath();
+    ctx.moveTo(ORBS[0].x, ORBS[0].y);
+    ctx.lineTo(ORBS[1].x, ORBS[1].y);
+    ctx.lineTo(ORBS[2].x, ORBS[2].y);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 3. Update & draw the 3 floating celestial orbs (smoothly follow cursor!)
+    for (const o of ORBS) {
+      const floatX = Math.cos(t * o.speed * 0.65 + o.phase) * 16;
+      const floatY = Math.sin(t * o.speed * 0.55 + o.phase) * 14;
+      let targetX = o.homeFx * w + floatX;
+      let targetY = o.homeFy * h + floatY;
+
+      if (pointer.active && !reduced) {
+        targetX += (pointer.x - w * 0.5) * o.follow;
+        targetY += (pointer.y - h * 0.5) * o.follow;
+      }
+
+      o.vx = (o.vx + (targetX - o.x) * o.spring) * o.damp;
+      o.vy = (o.vy + (targetY - o.y) * o.spring) * o.damp;
+      o.x += o.vx;
+      o.y += o.vy;
+
+      drawOrb(o, t);
+    }
+
+    if (!reduced) requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
 })();

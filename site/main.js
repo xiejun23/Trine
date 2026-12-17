@@ -10,22 +10,23 @@
   const I18N = {
     zh: {
       nav_routing: '协同机制', nav_showcase: '实机界面', nav_proof: '工程指标', nav_download: '下载安装', nav_cta: '获取版本',
-      hero_title: '不改你熟悉的终端，<br />让多模型三体协同。',
-      hero_lead: '挂载到 Codex、Antigravity、Claude Code 或 Cursor 背后。便宜快的模型扛编码测试，顶级模型守关键评审，常驻后台仅 18 MB。',
+      hero_title: '不改你熟悉的终端，<br />让多模型<span class="title-accent">三体协同</span>。',
+      hero_lead: '无缝挂载到 Codex、Antigravity、Claude Code 或 Cursor 背后。便宜快的模型扛编码测试，顶级模型守关键评审，纯 Rust 常驻后台仅 18 MB。',
       hero_copy: '复制一句话让 Agent 自动安装',
-      routing_eyebrow: '三轨智能调度', routing_title: '小改动零打扰，大需求自动接力。',
-      routing_sub: '点击下方场景，直观查看 Trine 如何在不切换终端的前提下分配算力与保护高阶额度。',
+      routing_title: '小改动零打扰，<br />大需求自动接力。',
+      routing_sub: '不必切换编辑器或重学命令。点击下方三种真实开发场景，看 Trine 如何分配算力并守住高阶额度。',
       sc_small: '日常小改', sc_refactor: '多文件重构', sc_critical: '高风险变更',
       node_entry: '你原来的终端', node_hub_desc: '小改直达 · 需求澄清', node_exec_desc: '主力编码 · 自动降级链', node_adv_desc: '5h 门禁 · 方案与代码评审',
       ro_route: '调度路径', ro_gate: '高阶门禁', ro_save: '相对全高阶节省',
-      show_eyebrow: '实机控制台', show_title: '副屏上的深空天文仪。',
-      show_sub: '零构建原生嵌入 Rust 二进制，支持局域网与 iPad 只读监工，一眼定位每个运行中的本地项目。',
-      shot_tasks: '协同星图与任务监工', shot_workflow: '策略工作流与无成本预演',
-      proof_eyebrow: '工程底座', proof_title: '用系统级工具的标准做 AI 路由。',
-      m1_t: '双进程常驻内存', m1_d: '纯 Rust 编译为两个静态二进制（trine + trine-mcp），彻底摆脱 Python 与 Node 运行时。',
-      m2_t: '事务级门禁保护', m2_d: 'SQLite 写事务串行预占 Advisor 评审名额，上游失败自动退还，绝不白烧高阶额度。',
-      m3_t: '长任务弹性执行', m3_d: '支持 DeepSeek / OpenAI / Anthropic / Gemini / Ollama 与本地 Codex CLI 自由混搭与自动降级。',
-      m4_u: '上传', m4_t: '纯本机隐私边界', m4_d: '所有配置与账本留在你的硬盘，本机会话探测只读目录与时间戳，绝不读取或上传私有对话。',
+      show_title: '副屏上的实时星图。',
+      show_sub: '原生嵌入 Rust 单二进制，打开浏览器或 iPad 即可只读监工，一眼看清每个运行中的本地项目。',
+      shot_tasks: '协同星图与任务', shot_workflow: '工作流与预演',
+      proof_title: '用系统级工具的标准，<br />打磨 AI 路由底座。',
+      b1_chip: 'Rust 静态双二进制',
+      m1_t: '常驻后台轻若无物', m1_d: 'trine 控制台（10.5 MB）与 trine-mcp 网关（7.2 MB）合计不到 18 MB 物理内存，彻底告别 Python 与 Node 运行时负担。',
+      m2_t: '事务级门禁保护', m2_d: 'SQLite 写事务串行预占 Advisor 名额，上游失败自动退还，绝不白烧高阶额度。',
+      m3_t: '长任务弹性降级', m3_d: '自由混搭 DeepSeek、OpenAI、Claude、Gemini、Ollama 与 Codex CLI，超预算自动无缝切备选。',
+      m4_u: '上传', m4_t: '纯本机隐私边界', m4_d: '配置与账本完全留在你的本地硬盘，会话探测只读目录名与时间戳，绝不读取私有对话正文。',
       dl_eyebrow: '30 秒开始使用', dl_title: '选择你的系统，解压即跑。',
       dl_sub: '每个压缩包均已内置 trine、trine-mcp 与客户端技能文件，无需安装 Rust。',
       dl_source: '下载线路：', src_mirror: '阿里云加速镜像', btn_copy: '复制指令',
@@ -36,21 +37,22 @@
     },
     en: {
       nav_routing: 'Routing', nav_showcase: 'Cockpit', nav_proof: 'Engineering', nav_download: 'Download', nav_cta: 'Get Trine',
-      hero_title: 'Keep your favorite terminal.<br />Let three models work as one.',
+      hero_title: 'Keep your favorite terminal.<br />Let <span class="title-accent">three models</span> work as one.',
       hero_lead: 'Plugs behind Codex, Antigravity, Claude Code, or Cursor via stdio MCP. Fast models carry coding loops, top models guard reviews, all in 18 MB RAM.',
       hero_copy: 'Copy one-line Agent install prompt',
-      routing_eyebrow: '3-TRACK ORCHESTRATION', routing_title: 'Zero friction on small fixes. Full relay on big builds.',
-      routing_sub: 'Pick a scenario below to see how Trine routes work and protects scarce top-tier quotas without leaving your terminal.',
+      routing_title: 'Zero friction on small fixes.<br />Full relay on big builds.',
+      routing_sub: 'Pick a real scenario below to see how Trine routes work and protects scarce top-tier quotas without leaving your terminal.',
       sc_small: 'Small Fix', sc_refactor: 'Multi-File Refactor', sc_critical: 'High-Risk Change',
       node_entry: 'Your Existing CLI / IDE', node_hub_desc: 'Direct small edits · Scope', node_exec_desc: 'Heavy coding · Failover chain', node_adv_desc: '5h gate · Plan & code review',
       ro_route: 'Dispatch Path', ro_gate: 'Advisor Gate', ro_save: 'Est. Savings vs All-Top',
-      show_eyebrow: 'LIVE COCKPIT', show_title: 'A deep-space observatory on your second screen.',
+      show_title: 'A live observatory on your second screen.',
       show_sub: 'Zero-build WebGL cockpit embedded in one Rust binary. Supervise live local projects from any browser or iPad.',
-      shot_tasks: 'Orbital Map & Live Tasks', shot_workflow: 'Workflow Presets & Dry-Run',
-      proof_eyebrow: 'SYSTEMS ENGINEERING', proof_title: 'Built like infrastructure, not a prototype.',
-      m1_t: 'Background RAM', m1_d: 'Two static Rust binaries (trine + trine-mcp). Zero Python or Node runtime required.',
+      shot_tasks: 'Orbital Map & Tasks', shot_workflow: 'Workflow & Preview',
+      proof_title: 'Built like infrastructure,<br />not a prototype.',
+      b1_chip: 'Two Static Rust Binaries',
+      m1_t: 'Featherweight Footprint', m1_d: 'trine (10.5 MB) and trine-mcp (7.2 MB) stay under 18 MB RSS combined — zero Python or Node runtime.',
       m2_t: 'Transactional Gate', m2_d: 'SQLite write transactions reserve Advisor slots serially and auto-refund on upstream failure.',
-      m3_t: 'Resilient Execution', m3_d: 'Mix DeepSeek, OpenAI, Anthropic, Gemini, Ollama, and local Codex CLI with automatic failover.',
+      m3_t: 'Resilient Failover', m3_d: 'Mix DeepSeek, OpenAI, Anthropic, Gemini, Ollama, and local Codex CLI with automatic failover.',
       m4_u: 'Cloud', m4_t: 'Local-Only Privacy', m4_d: 'All configs and ledgers stay on your disk. Local watchers read folder names and mtimes only.',
       dl_eyebrow: 'START IN 30 SECONDS', dl_title: 'Pick your OS. Extract and run.',
       dl_sub: 'Each archive bundles trine, trine-mcp, and SKILL.md. No Rust toolchain required.',
@@ -132,11 +134,8 @@
   function renderDownloads() {
     if (!releaseData) return;
     const ver = releaseData.version || 'v0.1.0';
-    $('hero-version').textContent = lang === 'zh'
-      ? `${ver} 正式发布 · 纯 Rust 零依赖`
-      : `${ver} Released · Zero-dependency Rust`;
     $('dl-version-chip').textContent = ver;
-    $('nav-download-cta').textContent = lang === 'zh' ? `获取 ${ver}` : `Get ${ver}`;
+    $('nav-download-cta').textContent = lang === 'zh' ? `下载 ${ver}` : `Get ${ver}`;
 
     const assets = releaseData.assets || {};
     const rec = assets[detectedPlatform] || assets['macos-arm64'];
@@ -151,8 +150,8 @@
         ? `下载 ${label} 版 · ${ver}`
         : `Download for ${label} · ${ver}`;
       $('hero-os-note').innerHTML = lang === 'zh'
-        ? `已为你识别设备：<strong>${label}</strong> (${rec.size}) · <a href="#download">切换其他系统或国内镜像</a>`
-        : `Detected: <strong>${label}</strong> (${rec.size}) · <a href="#download">All 4 platforms & mirror</a>`;
+        ? `${ver} 开源免费 · 已识别本机：<strong>${label}</strong> (${rec.size}) · <a href="#download">切换其他系统或阿里云镜像</a>`
+        : `${ver} Open Source · Detected: <strong>${label}</strong> (${rec.size}) · <a href="#download">All platforms & mirror</a>`;
     }
 
     const order = [detectedPlatform, ...Object.keys(assets).filter(k => k !== detectedPlatform)];
