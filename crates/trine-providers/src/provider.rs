@@ -182,9 +182,14 @@ async fn call_cli(
             "{} Do not call Trine tools or delegate this task.\n\n{}",
             req.system_prompt, req.user_prompt
         ));
-    let output = tokio::time::timeout(Duration::from_secs(90), process.output())
+    let timeout_secs = std::env::var("TRINE_CLI_TIMEOUT_SECS")
+        .ok()
+        .and_then(|v| v.parse::<u64>().ok())
+        .map(|s| s.clamp(15, 3600))
+        .unwrap_or(300);
+    let output = tokio::time::timeout(Duration::from_secs(timeout_secs), process.output())
         .await
-        .context("CLI timed out")?
+        .with_context(|| format!("CLI timed out after {timeout_secs}s"))?
         .context("Failed to start CLI")?;
     anyhow::ensure!(output.status.success(), "CLI exited with {}", output.status);
     Ok((
